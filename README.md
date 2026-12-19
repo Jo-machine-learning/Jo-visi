@@ -6,6 +6,8 @@ Jo is a small Windows desktop companion built with the [visi](https://github.com
 
 ## AI chat
 
+John Amin of JAW Studio integrated a real, locally running large language model (LLM) into Jo. It generates conversational replies and can review measured resource usage to suggest processes for the user to consider closing. Jo uses an existing model through llama.cpp.
+
 After starting Jo, click the tray icon or right-click Jo and choose **Talk to Jo**. A chat window opens where you can type messages and receive replies from the local LLM.
 
 Local chat requires the llama.cpp server and a GGUF model described in **Enable local AI** below. Without them, Jo can handle basic built-in commands and reports when local AI is unavailable.
