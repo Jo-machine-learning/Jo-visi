@@ -1,5 +1,9 @@
 # Jo-visi
 
+<p align="center">
+  <img src="assets/visi/banner.webp" width="100%" alt="Seven Visi characters used by Jo">
+</p>
+
 **Made BY JAW Studio**
 
 Jo is a small Windows desktop companion built with the [visi](https://github.com/joshkim456/visi) avatar renderer by joshkim456. JAW Studio adapted the avatar into an Electron desktop app with local chat, reactions and optional performance monitoring.
