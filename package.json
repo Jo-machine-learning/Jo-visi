@@ -1,0 +1,22 @@
+{
+  "name": "jo-visi",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Jo, an interactive Windows desktop companion built with visi-react.",
+  "author": "John Amin (JAW Studio), Egypt",
+  "main": "desktop.cjs",
+  "scripts": {
+    "build": "vite build && node scripts/build-native.cjs",
+    "start": "electron .",
+    "dev": "vite"
+  },
+  "dependencies": {
+    "visi-react": "0.2.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "vite": "^5.4.0"
+  }
+}

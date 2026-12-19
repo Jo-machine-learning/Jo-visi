@@ -1,0 +1,11 @@
+node_modules/
+dist/
+local-ai/
+*.gguf
+*.exe
+*.dll
+*.log
+position.json
+wallpaper-backup.jpg
+.env*
+
