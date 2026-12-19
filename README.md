@@ -6,13 +6,30 @@ Jo is a small Windows desktop companion built with the [visi](https://github.com
 
 ## Features
 
-- Transparent, draggable desktop avatar with pointer tracking across displays. Jo lives on one display at a time and can return to its home display after asking.
-- Expressions, gestures, activity controls and a small community of figures that react to work and play contexts.
-- Local chat through a separately installed llama.cpp server and GGUF model. Windows text-to-speech selects an Arabic voice when one is installed for Arabic replies.
-- Optional CPU, GPU, RAM and disk-space readings. Jo can ask about processes during sustained resource pressure or about background apps using at least 400 MB for five minutes. The local model may decline to suggest an action.
-- Ending a suggested process requires confirmation and can lose unsaved work. GPU readings depend on Windows performance counters.
-- Display recovery controls can save and restore a wallpaper, request a graphics refresh or restart Windows with confirmation. A missing wallpaper file can trigger a restore prompt.
+### Local LLM and conversation
+
+- Chat with Jo using a locally installed llama.cpp server and GGUF model.
+- Jo uses the model to review resource readings and suggest a process for you to consider closing.
+- Built-in commands handle basic actions. Windows speech can select an installed Arabic voice for Arabic replies.
+
+### CPU, GPU and RAM monitoring
+
+- View CPU utilization, GPU engine utilization, RAM usage, available memory and free disk space from the tray menu.
+- See the five processes using the most RAM.
+- Jo can suggest an app during sustained high resource usage. Background processes using at least 400 MB for five minutes can also be reviewed.
+- You choose whether to end a process. Ending it can discard unsaved work. GPU readings depend on Windows performance counters.
+
+### Display and recovery
+
+- Save and restore the desktop wallpaper. Jo can offer to restore it if the configured file disappears.
+- Request a Windows graphics refresh or restart Windows after confirmation.
+
+### Desktop companion
+
+- Drag the transparent avatar across monitors. Jo follows the pointer and can ask to return home.
+- Expressions, gestures, activity controls and a small community of figures react to work and play contexts.
 - Tray controls for visibility, speech, monitoring and recovery.
+
 
 ## Requirements
 
