@@ -11,7 +11,7 @@ let jo,prompt,studio,chat,tray,helper,speech,typingTimer,askTimer,returnPos=null
 let shown=true,askEnabled=true,voice=true,typingAcrossApps=true,communityMode='auto',context='other',lastTyping=0,current=null;
 let layout={show:false,side:'left',context:'work'},ignored=true,lastTick=Date.now(),lastGaze=0;
 const monitor=new PerformanceMonitor();
-function performanceSample(s){maintenance.checkWallpaper(s.wallpaperMissing).catch(()=>{});reviewPerformance(s).catch(()=>{});}
+function performanceSample(s){if(s.wallpaperMissing)withDeviceTask(()=>maintenance.checkWallpaper(true)).catch(()=>{});reviewPerformance(s).catch(()=>{});}
 let reviewOpen=false;
 function performanceStatus(){
  const s=monitor.latest;
@@ -34,7 +34,7 @@ async function reviewPerformance(s){
   if(!monitor.enabled||chat||drag)return;
   const detail='CPU '+p.cpu+'%  |  RAM '+p.ramMB+' MB  |  GPU '+p.gpu+'%\nPID '+p.pid+'\nإنهاء العملية قد يفقدك أي تغييرات غير محفوظة.';
   const answer=await dialog.showMessageBox({type:'question',title:'Jo — مراقبة الأداء',message:(mode==='background'?'البرنامج شغال في الخلفية وبيستخدم رام. ':'')+'هل تسمح بإنهاء '+p.name+'؟',detail,buttons:['سيبه شغال','إنهاء العملية'],defaultId:0,cancelId:0,noLink:true});
-  if(answer.response===1){const ok=await monitor.end(p);if(!ok)await dialog.showMessageBox({type:'info',message:'لم أتمكن من إنهاء العملية أو تغيرت هويتها.',buttons:['تمام']});}
+  if(answer.response===1){const ok=await withDeviceTask(()=>monitor.end(p));if(!ok)await dialog.showMessageBox({type:'info',message:'لم أتمكن من إنهاء العملية أو تغيرت هويتها.',buttons:['تمام']});}
   monitor.dismiss(p);
  }finally{reviewOpen=false}
 }
@@ -45,6 +45,10 @@ function savePosition(){if(jo){const b=joBounds();try{fs.writeFileSync(path.join
 function restorePosition(){try{const p=JSON.parse(fs.readFileSync(path.join(__dirname,'position.json'),'utf8'));if(Number.isFinite(p.x)&&Number.isFinite(p.y)){const a=areaAt({x:p.x+27,y:p.y+32});return {x:clamp(p.x,a.x,a.x+a.width-55),y:clamp(p.y,a.y,a.y+a.height-65)}}}catch{}return home()}
 function react(kind){const r=brain.reaction(kind);if(r)send('control',r)}
 function send(c,v){if(jo&&!jo.isDestroyed())jo.webContents.send(c,v)}
+const deviceTasks=new Set();
+function beginDeviceTask(){const token=Symbol();deviceTasks.add(token);send('device-activity',true);return ()=>{deviceTasks.delete(token);send('device-activity',deviceTasks.size>0)}}
+async function withDeviceTask(fn){const done=beginDeviceTask();try{return await fn()}finally{done()}}
+function deviceAction(fn){return ()=>withDeviceTask(fn).catch(()=>{})}
 function joBounds(){const b=jo.getBounds();return {x:b.x+(layout.show&&layout.side==='left'?300:0),y:b.y,width:55,height:65}}
 function place(x,y,area,show=layout.show,mode=layout.context){
  show=show&&area.width>=355;
@@ -120,7 +124,7 @@ function menu(){return Menu.buildFromTemplate([
  {label:'Community',submenu:['auto','always','off'].map(mode=>({label:label(mode),type:'radio',checked:communityMode===mode,click:()=>{communityMode=mode;refreshMenu()}}))},
  {label:'React to typing in other apps',type:'checkbox',checked:typingAcrossApps,click:i=>{typingAcrossApps=i.checked;refreshMenu()}},
  {label:'Voice on',type:'checkbox',checked:voice,click:i=>{voice=i.checked;if(!voice)stopSpeech();refreshMenu()}},
- {label:'Display and recovery',submenu:[{label:'Save current wallpaper',click:maintenance.saveWallpaper},{label:'Restore saved wallpaper',click:maintenance.restoreWallpaper},{label:'Refresh graphics',click:maintenance.refreshGraphics},{label:'Restart Windows',click:maintenance.restartWindows}]},{label:'Performance monitor',submenu:[{label:'Show readings',click:performanceStatus},{label:'Monitor enabled',type:'checkbox',checked:monitor.enabled,click:i=>{monitor.enabled=i.checked;if(i.checked)monitor.start(performanceSample);else monitor.stop();refreshMenu()}}]},{label:'Open controls',click:showStudio},{label:shown?'Hide Jo':'Show Jo',click:()=>visible(!shown)},
+ {label:'Display and recovery',submenu:[{label:'Save current wallpaper',click:deviceAction(maintenance.saveWallpaper)},{label:'Restore saved wallpaper',click:deviceAction(maintenance.restoreWallpaper)},{label:'Refresh graphics',click:deviceAction(maintenance.refreshGraphics)},{label:'Restart Windows',click:deviceAction(maintenance.restartWindows)}]},{label:'Performance monitor',submenu:[{label:'Show readings',click:performanceStatus},{label:'Monitor enabled',type:'checkbox',checked:monitor.enabled,click:i=>{monitor.enabled=i.checked;if(i.checked)monitor.start(performanceSample);else monitor.stop();refreshMenu()}}]},{label:'Open controls',click:showStudio},{label:shown?'Hide Jo':'Show Jo',click:()=>visible(!shown)},
  {type:'separator'},{label:'Quit Jo',click:()=>app.quit()}
 ])}
 app.whenReady().then(()=>{
@@ -149,7 +153,7 @@ app.whenReady().then(()=>{
   const input=String(text).slice(0,500),r=brain.respond(input);
   if(r.command){returning=false;returnPos=null;askAt=0;send('travel',false);closePrompt()}
   const direct=!!r.command||/\b(time|clock|date|what day|my name|who are you|help|commands)\b/i.test(input)||r.text.startsWith('Here is my ');
-  let answer=r.text;if(!direct){send('action','thinking');try{answer=await localAI.answer(input,brain.name)}catch{answer='Local AI is unavailable right now. '+r.text}}
+  let answer=r.text;if(!direct){send('action','thinking');try{answer=await withDeviceTask(()=>localAI.answer(input,brain.name))}catch{answer='Local AI is unavailable right now. '+r.text}}
   if(chat&&!chat.isDestroyed()){say(answer);if(r.feeling)send('control',{type:'feeling',value:r.feeling,hold:4})}else send('action','idle');return answer;
  });
  ipcMain.on('chat-close',()=>chat?.close());

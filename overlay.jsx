@@ -39,13 +39,14 @@ function Friend({figure,index,context,gaze,handlers}){
  return <div className="friend" {...handlers}><SafeVisi visi={v} target={gaze||{x:0,y:0}} label={figure}/></div>
 }
 function Overlay(){
+ const [deviceActive,setDeviceActive]=useState(false);
  const [gaze,setGaze]=useState({x:0,y:0}),[typing,setTyping]=useState(false),[travel,setTravel]=useState(false);
  const [layout,setLayout]=useState({show:false,side:'left',context:'work'}),[friendsGaze,setFriendsGaze]=useState([]);
  const press=useRef(null),lastClick=useRef(0);
  const [visi]=useState(()=>{const v=createVisi({figure:'visitor',restingMood:'calm',followPointer:false});const s=window.visiDesktop?.getState();if(s)v.load(s);return v});
  useEffect(()=>{
   const api=window.visiDesktop;
-  api?.onTravel(setTravel);api?.onGaze(setGaze);api?.onLayout(setLayout);api?.onCommunityGaze(setFriendsGaze);api?.onState(s=>visi.load(s));
+  api?.onDeviceActivity(setDeviceActive);api?.onTravel(setTravel);api?.onGaze(setGaze);api?.onLayout(setLayout);api?.onCommunityGaze(setFriendsGaze);api?.onState(s=>visi.load(s));
   function playGesture(g){if(!['speaking','listening'].includes(visi.state.activity))visi.speak();if(visi.state.activity==='listening'&&!['soft-nod','tilt','shake','glance'].includes(g))visi.speak();visi.accent(g)}
   api?.onGesture(playGesture);
   api?.onControl(c=>{if(c.type==='reaction'){visi.feel(c.feeling,{hold:c.hold});if(c.gesture&&['speaking','listening'].includes(visi.state.activity))playGesture(c.gesture)}if(c.type==='feeling')visi.feel(c.value,c.hold?{hold:c.hold}:undefined);if(c.type==='activity')visi[({idle:'idle',listening:'listen',thinking:'think',speaking:'speak',working:'work'})[c.value]]();if(c.type==='gesture')playGesture(c.value)});
@@ -57,7 +58,7 @@ function Overlay(){
  function up(){const p=press.current;if(!p)return;press.current=null;if(p.moved){window.visiDesktop?.dragEnd();return}const now=Date.now();if(now-lastClick.current<300){window.visiDesktop?.openChat();lastClick.current=0}else{window.visiDesktop?.pet();lastClick.current=now}}
  return <div onDragStart={e=>e.preventDefault()} className={'overlay'+(typing?' typing':'')+(travel?' travelling':'')} onContextMenu={e=>{e.preventDefault();window.visiDesktop?.menu()}}>
  {layout.show&&<div className={'friends '+layout.side}>{figures.map((f,i)=><Friend key={f} figure={f} index={i} context={layout.context} gaze={friendsGaze[i]} handlers={{onPointerDown:down,onPointerMove:move,onPointerUp:up,onPointerCancel:()=>{if(press.current?.moved)window.visiDesktop?.dragEnd();press.current=null}}}/>)}</div>}
- <div className={'face '+(layout.show?layout.side:'alone')} role="button" tabIndex={0} aria-label="Click to pet Jo, double-click to chat, drag to move" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={()=>{if(press.current?.moved)window.visiDesktop?.dragEnd();press.current=null}} onKeyDown={e=>{if(e.key==='Enter'||e.key===' ')window.visiDesktop?.openChat()}}><SafeVisi visi={visi} target={gaze} label="Desktop Jo avatar"/></div>
+ <div className={'face '+(layout.show?layout.side:'alone')} role="button" tabIndex={0} aria-label="Click to pet Jo, double-click to chat, drag to move" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={()=>{if(press.current?.moved)window.visiDesktop?.dragEnd();press.current=null}} onKeyDown={e=>{if(e.key==='Enter'||e.key===' ')window.visiDesktop?.openChat()}}>{deviceActive&&<span className="device-indicator" role="status" aria-label="Jo is performing a device task" title="Jo is performing a device task"/>}<SafeVisi visi={visi} target={gaze} label="Desktop Jo avatar"/></div>
  {typing&&<div className="keys" style={{left:layout.show&&layout.side==="left"?314:14,width:27}}>{Array.from({length:8},(_,i)=><i key={i} style={{animationDelay:(i*.09)+'s'}}/>)}</div>}
  </div>
 }

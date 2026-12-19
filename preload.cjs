@@ -1,5 +1,6 @@
 const {contextBridge,ipcRenderer}=require('electron');
 contextBridge.exposeInMainWorld('visiDesktop',{
+ onDeviceActivity:fn=>ipcRenderer.on('device-activity',(_,v)=>fn(v)),
  onTravel:fn=>ipcRenderer.on('travel',(_,v)=>fn(v)),
  onLayout:fn=>ipcRenderer.on('layout',(_,v)=>fn(v)),homeChoice:v=>ipcRenderer.send('home-choice',v),
  onControl:fn=>ipcRenderer.on('control',(_,c)=>fn(c)),

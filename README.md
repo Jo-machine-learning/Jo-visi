@@ -37,6 +37,10 @@ The chat interface lives in `chat.jsx` and `chat.css`. The Electron chat handler
 - Save and restore the desktop wallpaper. Jo can offer to restore it if the configured file disappears.
 - Request a Windows graphics refresh or restart Windows after confirmation.
 
+### Device activity indicator
+
+A small green dot appears above Jo while local AI reviews, chat generation, or device maintenance actions are running. It disappears when the task finishes.
+
 ### Desktop companion
 
 - Drag the transparent avatar across monitors. Jo follows the pointer and can ask to return home.
