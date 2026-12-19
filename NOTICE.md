@@ -11,3 +11,5 @@ Made BY JAW Studio.
 
 John Amin · JAW Studio · Egypt
 Made BY JAW Studio.
+
+The artwork in assets/visi is from the original visi repository, © 2026 joshkim456, MIT.

@@ -60,3 +60,13 @@ Made BY JAW Studio.
 
 John Amin · JAW Studio · Egypt
 Made BY JAW Studio.
+
+## Character gallery
+
+The following original character artwork comes from [visi by joshkim456](https://github.com/joshkim456/visi), under MIT.
+
+| Keeper | Visitor | Sprout | Sentinel | Lantern | Flame | Warden |
+| --- | --- | --- | --- | --- | --- | --- |
+| ![Keeper](assets/visi/figures/keeper.webp) | ![Visitor](assets/visi/figures/visitor.webp) | ![Sprout](assets/visi/figures/sprout.webp) | ![Sentinel](assets/visi/figures/sentinel.webp) | ![Lantern](assets/visi/figures/lantern.webp) | ![Flame](assets/visi/figures/flame.webp) | ![Warden](assets/visi/figures/warden.webp) |
+
+![Visi expressions](assets/visi/feelings.webp)
