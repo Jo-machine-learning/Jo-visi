@@ -4,6 +4,13 @@
 
 Jo is a small Windows desktop companion built with the [visi](https://github.com/joshkim456/visi) avatar renderer by joshkim456. JAW Studio adapted the avatar into an Electron desktop app with local chat, reactions and optional performance monitoring.
 
+## AI chat
+
+After starting Jo, click the tray icon or right-click Jo and choose **Talk to Jo**. A chat window opens where you can type messages and receive replies from the local LLM.
+
+Local chat requires the llama.cpp server and a GGUF model described in **Enable local AI** below. Without them, Jo can handle basic built-in commands and reports when local AI is unavailable.
+
+The chat interface lives in `chat.jsx` and `chat.css`. The Electron chat handler is in `desktop.cjs`, and model requests are in `local-ai.cjs`.
 ## Features
 
 ### Local LLM and conversation
